@@ -80,7 +80,13 @@ impl Buffer {
     fn format_comment(&mut self, comment: &Comment) {
         if !comment.multi_line {
             self.push_str("--");
-            self.push_str(comment.value.trim_end())
+            // Only trim ASCII: the value is Latin-1 decoded, and U+0085/U+00A0 are
+            // trailing bytes of multi-byte UTF-8 characters.
+            self.push_str(
+                comment
+                    .value
+                    .trim_end_matches(|c: char| c.is_ascii_whitespace()),
+            )
         } else {
             self.push_str("/*");
             self.push_str(&comment.value);

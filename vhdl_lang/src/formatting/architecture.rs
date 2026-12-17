@@ -42,7 +42,7 @@ mod test {
 
     #[test]
     fn format_preserves_non_ascii_bytes() {
-        let utf8 = "architecture a of e is\n    -- 中文 café\n    constant s: string := \"中文 café\";\nbegin\nend architecture;";
+        let utf8 = "architecture a of e is\n    -- 中文 café 待\n    -- à\n    constant s: string := \"中文 café\";\nbegin\nend architecture;";
         let code = Code::new(&iso_8859_1_to_utf8(utf8.as_bytes()));
         let arch = code.architecture_body();
         let tokens = code.tokenize();
