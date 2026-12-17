@@ -6,12 +6,13 @@
 
 use clap::Parser;
 use itertools::Itertools;
+use std::io::Write;
 use std::iter::zip;
 use std::path::{Path, PathBuf};
 use vhdl_lang::ast::DesignFile;
 use vhdl_lang::{
-    Config, Diagnostic, MessagePrinter, Project, Severity, SeverityMap, Source, VHDLFormatter,
-    VHDLParser, VHDLStandard,
+    latin1_str_to_bytes, Config, Diagnostic, MessagePrinter, Project, Severity, SeverityMap,
+    Source, VHDLFormatter, VHDLParser, VHDLStandard,
 };
 
 #[derive(Debug, clap::Args)]
@@ -66,7 +67,15 @@ fn format_file(format: String) {
                 std::process::exit(1);
             }
             let result = VHDLFormatter::format_design_file(&design_file);
-            println!("{result}");
+            // The result is Latin-1 decoded, so write the original bytes back out.
+            let mut bytes = latin1_str_to_bytes(&result);
+            bytes.push(b'\n');
+            if let Err(err) = std::io::stdout().lock().write_all(&bytes) {
+                if err.kind() != std::io::ErrorKind::BrokenPipe {
+                    eprintln!("{err}");
+                    std::process::exit(1);
+                }
+            }
             check_formatted_file(&path, &parser, design_file, &result);
             std::process::exit(0);
         }

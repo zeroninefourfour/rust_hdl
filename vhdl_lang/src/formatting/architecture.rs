@@ -34,8 +34,22 @@ impl VHDLFormatter<'_> {
 
 #[cfg(test)]
 mod test {
+    use crate::data::{iso_8859_1_to_utf8, latin1_str_to_bytes};
+    use crate::formatting::buffer::Buffer;
+    use crate::formatting::VHDLFormatter;
     use crate::syntax::test::Code;
     use vhdl_lang::formatting::test_utils::check_formatted;
+
+    #[test]
+    fn format_preserves_non_ascii_bytes() {
+        let utf8 = "architecture a of e is\n    -- 中文 café\n    constant s: string := \"中文 café\";\nbegin\nend architecture;";
+        let code = Code::new(&iso_8859_1_to_utf8(utf8.as_bytes()));
+        let arch = code.architecture_body();
+        let tokens = code.tokenize();
+        let mut buffer = Buffer::new();
+        VHDLFormatter::new(&tokens).format_architecture(&arch, &mut buffer);
+        assert_eq!(latin1_str_to_bytes(buffer.as_str()), utf8.as_bytes());
+    }
 
     fn check_architecture_formatted(input: &str) {
         check_formatted(

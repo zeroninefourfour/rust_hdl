@@ -50,6 +50,14 @@ pub fn char_to_latin1(chr: char) -> Option<u8> {
     }
 }
 
+/// Maps each char of a Latin-1 decoded string back to its original byte.
+/// Chars outside Latin-1 are replaced by `?`.
+pub fn latin1_str_to_bytes(s: &str) -> Vec<u8> {
+    s.chars()
+        .map(|chr| char_to_latin1(chr).unwrap_or(b'?'))
+        .collect()
+}
+
 #[derive(PartialEq, Eq, Hash, Clone)]
 pub struct Latin1String {
     pub bytes: Vec<u8>,
@@ -226,6 +234,14 @@ mod tests {
                 Latin1String::from_utf8(&latin1.to_string()).unwrap(),
                 latin1
             )
+        }
+    }
+
+    #[test]
+    fn latin1_str_roundtrip() {
+        for byte in 0..=255 {
+            let bytes = [byte];
+            assert_eq!(latin1_str_to_bytes(&iso_8859_1_to_utf8(&bytes)), bytes);
         }
     }
 

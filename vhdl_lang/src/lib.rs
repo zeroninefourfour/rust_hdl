@@ -29,8 +29,9 @@ mod standard;
 
 pub use crate::config::{Case, Config};
 pub use crate::data::{
-    Diagnostic, Latin1String, Message, MessageHandler, MessagePrinter, MessageType,
-    NullDiagnostics, NullMessages, Position, Range, Severity, SeverityMap, Source, SrcPos,
+    latin1_str_to_bytes, Diagnostic, Latin1String, Message, MessageHandler, MessagePrinter,
+    MessageType, NullDiagnostics, NullMessages, Position, Range, Severity, SeverityMap, Source,
+    SrcPos,
 };
 pub use formatting::VHDLFormatter;
 
